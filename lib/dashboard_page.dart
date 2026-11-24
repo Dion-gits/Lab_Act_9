@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'student_crud_page.dart';
 
 class DashboardPage extends StatelessWidget {
   final String username;
@@ -30,6 +31,8 @@ class DashboardPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
+          
+          // Existing Card
           const Card(
             child: Column(
               children: [
@@ -52,6 +55,20 @@ class DashboardPage extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+
+          // ⬇️ ADDED: Button to open the Student CRUD Page ⬇️
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const StudentCrudPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.storage),
+            label: const Text('Manage Student Records'),
           ),
         ],
       ),
