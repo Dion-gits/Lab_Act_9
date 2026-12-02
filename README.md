@@ -1,29 +1,35 @@
 # enola_navigation_app
 
-A Flutter app with a social feed and a Cloudinary image upload page.
+A Flutter app with Firebase email/password authentication, per-user student records, Cloudinary image uploads, and an in-memory social feed.
 
-## Create a Cloudinary account
+## Firebase setup
 
-Cloudinary hosts images and provides URLs that can be used in posts. Follow these steps to configure the account for the image upload page:
+1. In Firebase Console, ensure **Authentication → Sign-in method → Email/Password** is enabled.
+2. Confirm Firestore is enabled for the Firebase project configured in `lib/firebase_options.dart`.
+3. Publish the security rules in `firestore.rules`. If Firebase CLI is installed and logged in for this project, run:
 
-1. Open [Cloudinary](https://cloudinary.com/) and choose **Sign up** (or **Get started for free**).
-2. Enter your email and create a password, or choose one of the sign-in methods Cloudinary offers.
-3. Complete any email verification or account setup prompts Cloudinary shows.
-4. Sign in to the [Cloudinary Console](https://console.cloudinary.com/). The dashboard shows your **Cloud name** in the product environment details. Save it; it identifies your Cloudinary media space and appears in image delivery URLs.
-5. Open **Settings → Upload → Upload presets** and create a preset named `student_image_upload`.
-6. Set its signing mode to **Unsigned**, restrict allowed formats to `jpg,jpeg,png`, set the maximum file size to 5 MB, and save it. Menu labels may vary.
-7. In `lib/image_upload_page.dart`, set `cloudName` to the Cloud name from your Console. The app uses the `student_image_upload` preset configured above.
-8. Run the app in Chrome, sign in, open the Dashboard, and select **Upload Image**. Choose a JPG, JPEG, or PNG under 5 MB, then upload it. The page shows the uploaded image and its HTTPS URL.
-9. To use the image in a social post, copy the URL, open **Social**, tap **+**, enter a caption, and paste the URL into **Image URL**.
+   ```sh
+   firebase deploy --only firestore:rules --project enola-student-app
+   ```
 
-### Keep credentials safe
+The rules allow signed-in, non-anonymous users to access only their own `users/{uid}/students` and `users/{uid}/uploads` records. Student documents are restricted to `name` and `course`; upload documents are restricted to the Cloudinary URL, public ID, and server timestamp.
 
-Never put the API Secret in Flutter client code, a public repository, or a message. Client-side apps can be inspected by users. This page uses an unsigned preset and does not need the API Secret. Restrict the preset's formats and file size because unsigned uploads do not require a server-generated signature. Uploaded URLs are shown in the page but are not saved as upload history; adding them to Firestore is an optional extension.
+Records created in earlier anonymous sessions remain under those old UIDs; this activity does not migrate them to email/password accounts.
 
-For more detail, see Cloudinary's official guides to [finding credentials](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials) and [getting started](https://cloudinary.com/documentation/dev_kickstart_acct_setup).
+## Cloudinary setup
 
-## Flutter resources
+1. Open [Cloudinary Console](https://console.cloudinary.com/) and copy the **Cloud name** from the Dashboard.
+2. Open **Settings → Upload → Upload presets** and create `student_image_upload` if it does not already exist.
+3. Set the preset signing mode to **Unsigned**, allow `jpg,jpeg,png`, and set the maximum file size to 5 MB.
+4. Put your Cloud name in `lib/image_upload_page.dart`. Never put the Cloudinary API Secret in Flutter client code.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The upload page sends the selected image to Cloudinary, then saves its HTTPS URL, public ID, and creation time under the signed-in account's UID in Firestore. If saving the Firestore record fails, check the database before retrying because the image may already be in Cloudinary.
+
+## Run the app
+
+```sh
+flutter pub get
+flutter run -d chrome
+```
+
+Register or sign in with an email/password account. The Dashboard has the student record and image upload pages. The Profile tab shows the signed-in email and UID and includes Logout. Social posts remain in memory and reset when the app session is recreated.

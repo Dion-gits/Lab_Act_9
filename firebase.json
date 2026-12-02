@@ -1,1 +1,19 @@
-{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"enola-student-app","configurations":{"macos":"1:816189015848:ios:c638c3804183d7cfe7321d","web":"1:816189015848:web:c18ee8993353ec0ee7321d","windows":"1:816189015848:web:2a7a4aeac5a0b73de7321d"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "enola-student-app",
+          "configurations": {
+            "macos": "1:816189015848:ios:c638c3804183d7cfe7321d",
+            "web": "1:816189015848:web:c18ee8993353ec0ee7321d",
+            "windows": "1:816189015848:web:2a7a4aeac5a0b73de7321d"
+          }
+        }
+      }
+    }
+  }
+}
